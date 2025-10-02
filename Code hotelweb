@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hoteles El Salvador</title>
+  <style>
+    /* Estilo general */
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f5f7fa;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    /* Encabezado */
+    header {
+      padding: 20px;
+      background: linear-gradient(135deg, #2365a8 0%, #002a5c 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 3.5rem;
+      text-align: center;
+    }
+
+    .tagline {
+      margin: 10px 0 20px;
+      font-size: 1.5rem;
+      text-align: center;
+      opacity: 0.9;
+    }
+
+    /* Controles del header */
+    .header-controls {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    /* Login */
+    .login-form {
+      display: flex;
+      gap: 5px;
+    }
+
+    .login-form input {
+      padding: 10px;
+      border: none;
+      border-radius: 6px 0 0 6px;
+      width: 180px;
+    }
+
+    .login-form button {
+      padding: 10px 15px;
+      border: none;
+      background: #ecb500;
+      color: #333;
+      font-weight: bold;
+      border-radius: 0 6px 6px 0;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .login-form button:hover {
+      background: #ffd700;
+    }
+
+    /* Barra de búsqueda */
+    .search-bar {
+      display: flex;
+      flex-grow: 1;
+      max-width: 500px;
+    }
+
+    .search-bar input {
+      padding: 10px;
+      width: 100%;
+      border: none;
+      border-radius: 6px 0 0 6px;
+    }
+
+    .search-bar button {
+      padding: 10px 15px;
+      border: none;
+      background: #ffcc00;
+      border-radius: 0 6px 6px 0;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .search-bar button:hover {
+      background: #ffd700;
+    }
+
+    /* Contenido principal */
+    main {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    /* Listado de hoteles */
+    .hotels-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 25px;
+      margin: 30px 0;
+    }
+
+    .hotel-card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .hotel-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 20px rgba(0,0,0,0.15);
+    }
+
+    .hotel-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hotel-info {
+      padding: 20px;
+    }
+
+    .hotel-info h2 {
+      margin: 0 0 10px;
+      color: #2365a8;
+      font-size: 1.5rem;
+    }
+
+    .hotel-info p {
+      margin: 8px 0;
+      color: #555;
+    }
+
+    .hotel-price {
+      font-weight: bold;
+      color: #008000;
+      font-size: 1.2rem;
+    }
+
+    .hotel-rating {
+      display: flex;
+      align-items: center;
+      margin: 10px 0;
+    }
+
+    .stars {
+      color: #ffcc00;
+      margin-right: 8px;
+    }
+
+    /* Botón agregar hotel */
+    .add-hotel-btn {
+      display: block;
+      margin: 30px auto;
+      padding: 12px 25px;
+      background: #008000;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    .add-hotel-btn:hover {
+      background: #006400;
+    }
+
+    /* Formulario agregar hotel */
+    .hotel-form-container {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .hotel-form {
+      background: white;
+      width: 90%;
+      max-width: 500px;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .hotel-form h2 {
+      margin-top: 0;
+      color: #2365a8;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #555;
+    }
+
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    .form-group textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .form-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .form-buttons button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    .submit-btn {
+      background: #2365a8;
+      color: white;
+    }
+
+    .submit-btn:hover {
+      background: #002a5c;
+    }
+
+    .cancel-btn {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .cancel-btn:hover {
+      background: #ddd;
+    }
+
+    /* Mensajes */
+    .message {
+      padding: 12px;
+      border-radius: 6px;
+      margin: 15px 0;
+      text-align: center;
+      display: none;
+    }
+
+    .success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    /* Footer */
+    footer {
+      background: #002a5c;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin-top: 50px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header-controls {
+        flex-direction: column;
+      }
+      
+      .search-bar {
+        max-width: 100%;
+        width: 100%;
+      }
+      
+      h1 {
+        font-size: 2.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <h1>Bienvenido a Hoteles El Salvador</h1>
+      <p class="tagline">Encuentra el hotel perfecto para tu estadía</p>
+      
+      <div class="header-controls">
+        <!-- Formulario de login -->
+        <div class="login-form">
+          <input type="text" placeholder="Usuario" id="username">
+          <input type="password" placeholder="Contraseña" id="password">
+          <button id="login-btn">Iniciar Sesión</button>
+        </div>
+        
+        <!-- Barra de búsqueda -->
+        <div class="search-bar">
+          <input type="text" placeholder="Buscar hoteles por nombre, ubicación..." id="search-input">
+          <button id="search-btn">🔍</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Mensajes -->
+    <div id="message" class="message"></div>
+    
+    <!-- Listado de hoteles -->
+    <section class="hotels-list" id="hotels-list">
+      <!-- Los hoteles se cargarán aquí dinámicamente -->
+    </section>
+
+    <!-- Botón para agregar hotel -->
+    <button class="add-hotel-btn" id="add-hotel-btn">+ Agregar Hotel</button>
+
+    <!-- Formulario para agregar hotel -->
+    <div class="hotel-form-container" id="hotel-form-container">
+      <form class="hotel-form" id="hotel-form">
+        <h2>Agregar Nuevo Hotel</h2>
+        <div class="form-group">
+          <label for="hotel-name">Nombre del hotel</label>
+          <input type="text" id="hotel-name" required>
+        </div>
+        <div class="form-group">
+          <label for="hotel-description">Descripción</label>
+          <textarea id="hotel-description" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="hotel-price">Precio por noche ($)</label>
+          <input type="number" id="hotel-price" min="1" required>
+        </div>
+        <div class="form-group">
+          <label for="hotel-image">URL de la imagen</label>
+          <input type="url" id="hotel-image" required>
+        </div>
+        <div class="form-group">
+          <label for="hotel-rating">Calificación (1-5)</label>
+          <input type="number" id="hotel-rating" min="1" max="5" step="0.1" required>
+        </div>
+        <div class="form-buttons">
+          <button type="submit" class="submit-btn">Guardar Hotel</button>
+          <button type="button" class="cancel-btn" id="cancel-btn">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2023 Hoteles El Salvador. Todos los derechos reservados.</p>
+  </footer>
+
+  <script>
+ 
+
+    // Elementos del DOM
+    const hotelsList = document.getElementById('hotels-list');
+    const addHotelBtn = document.getElementById('add-hotel-btn');
+    const hotelFormContainer = document.getElementById('hotel-form-container');
+    const hotelForm = document.getElementById('hotel-form');
+    const cancelBtn = document.getElementById('cancel-btn');
+    const searchInput = document.getElementById('search-input');
+    const searchBtn = document.getElementById('search-btn');
+    const messageDiv = document.getElementById('message');
+    const loginBtn = document.getElementById('login-btn');
+
+    // Función para mostrar mensajes
+    function showMessage(text, type) {
+      messageDiv.textContent = text;
+      messageDiv.className = `message ${type}`;
+      messageDiv.style.display = 'block';
+      
+      setTimeout(() => {
+        messageDiv.style.display = 'none';
+      }, 5000);
+    }
+
+    // Función para renderizar hoteles
+    function renderHotels(hotelsToRender = hotels) {
+      hotelsList.innerHTML = '';
+      
+      if (hotelsToRender.length === 0) {
+        hotelsList.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; font-size: 1.2rem;">No se encontraron hoteles que coincidan con tu búsqueda.</p>';
+        return;
+      }
+      
+      hotelsToRender.forEach(hotel => {
+        const stars = '★'.repeat(Math.floor(hotel.rating)) + '☆'.repeat(5 - Math.floor(hotel.rating));
+        
+        const hotelCard = document.createElement('div');
+        hotelCard.className = 'hotel-card';
+        hotelCard.innerHTML = `
+          <img src="${hotel.image}" alt="${hotel.name}">
+          <div class="hotel-info">
+            <h2>${hotel.name}</h2>
+            <div class="hotel-rating">
+              <span class="stars">${stars}</span>
+              <span>${hotel.rating}/5</span>
+            </div>
+            <p>${hotel.description}</p>
+            <p class="hotel-price">Precio: $${hotel.price}/noche</p>
+          </div>
+        `;
+        
+        hotelsList.appendChild(hotelCard);
+      });
+    }
+
+    // Función para buscar hoteles
+    function searchHotels() {
+      const searchTerm = searchInput.value.toLowerCase().trim();
+      
+      if (searchTerm === '') {
+        renderHotels();
+        return;
+      }
+      
+      const filteredHotels = hotels.filter(hotel => 
+        hotel.name.toLowerCase().includes(searchTerm) || 
+        hotel.description.toLowerCase().includes(searchTerm)
+      );
+      
+      renderHotels(filteredHotels);
+    }
+
+    // Función para agregar hotel
+    function addHotel(event) {
+      event.preventDefault();
+      
+      const name = document.getElementById('hotel-name').value;
+      const description = document.getElementById('hotel-description').value;
+      const price = parseInt(document.getElementById('hotel-price').value);
+      const image = document.getElementById('hotel-image').value;
+      const rating = parseFloat(document.getElementById('hotel-rating').value);
+      
+      const newHotel = {
+        id: hotels.length + 1,
+        name,
+        description,
+        price,
+        image,
+        rating
+      };
+      
+      hotels.push(newHotel);
+      renderHotels();
+      hotelFormContainer.style.display = 'none';
+      hotelForm.reset();
+      
+      showMessage('¡Hotel agregado correctamente!', 'success');
+    }
+
+    // Función para login
+    function login() {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      
+      if (username && password) {
+        showMessage(`Bienvenido, ${username}!`, 'success');
+      } else {
+        showMessage('Por favor, completa ambos campos', 'error');
+      }
+    }
+
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      renderHotels();
+    });
+
+    addHotelBtn.addEventListener('click', () => {
+      hotelFormContainer.style.display = 'flex';
+    });
+
+    cancelBtn.addEventListener('click', () => {
+      hotelFormContainer.style.display = 'none';
+      hotelForm.reset();
+    });
+
+    hotelForm.addEventListener('submit', addHotel);
+
+    searchBtn.addEventListener('click', searchHotels);
+    
+    searchInput.addEventListener('keyup', (event) => {
+      if (event.key === 'Enter') {
+        searchHotels();
+      }
+    });
+
+    loginBtn.addEventListener('click', login);
+  </script>
+</body>
+</html>
